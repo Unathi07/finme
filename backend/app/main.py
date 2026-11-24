@@ -14,3 +14,7 @@ app.add_middleware(
 )
 app.include_router(health_router, prefix=settings.api_v1_prefix)
 app.include_router(health_router)
+
+from app.api.v1.transactions import router as transactions_router
+
+app.include_router(transactions_router, prefix=settings.api_v1_prefix)
