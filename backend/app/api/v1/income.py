@@ -8,12 +8,19 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.db.session import get_db
 from app.models.income import Income
 from app.repositories import income as repo
 from app.schemas.income import IncomeCreate, IncomeRead, IncomeUpdate
 
-router = APIRouter(prefix="/income", tags=["income"])
+
+def require_development() -> None:
+    if settings.app_env != "development":
+        raise HTTPException(status_code=503, detail="Income requires authentication.")
+
+
+router = APIRouter(prefix="/income", tags=["income"], dependencies=[Depends(require_development)])
 
 DbSession = Annotated[Session, Depends(get_db)]
 IncomeId = Annotated[int, Path(ge=1, le=2_147_483_647)]
